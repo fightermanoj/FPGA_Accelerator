@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>COCO-Tasks Affordance Explorer</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-area">
+                    <div class="logo-icon"><i data-lucide="sparkles"></i></div>
+                    <div>
+                        <h1>COCO Tasks</h1>
+                        <span class="subtitle">Object Affordance Visualizer</span>
+                    </div>
+                </div>
+                
+                <!-- Task Selector -->
+                <div class="task-selector-wrapper">
+                    <label for="task-select"><i data-lucide="list-todo"></i> Active Task</label>
+                    <select id="task-select">
+                        <option value="all">Show All Tasks</option>
+                        <!-- Options populated dynamically -->
+                    </select>
+                </div>
+
+                <div class="search-box">
+                    <i data-lucide="search" class="search-icon"></i>
+                    <input type="text" id="class-filter" placeholder="Filter images by object class...">
+                    <button id="clear-filter" class="hidden-btn" title="Clear filter">
+                        <i data-lucide="x"></i>
+                    </button>
+                </div>
+                
+                <div class="filter-status" id="filter-status">
+                    Showing all images
+                </div>
+            </div>
+            
+            <div class="image-list-container">
+                <div class="image-list" id="image-list">
+                    <!-- Images loaded dynamically -->
+                    <div class="loading-state">
+                        <div class="spinner"></div>
+                        <p>Loading image list...</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Viewer Workspace -->
+        <main class="workspace">
+            <header class="workspace-header">
+                <div class="header-left">
+                    <h2 id="current-image-name">COCO_val2014_000000000000.jpg</h2>
+                    <p id="current-image-desc">Loading image metadata...</p>
+                </div>
+                <div class="header-right">
+                    <div class="viewer-toggles">
+                        <button id="toggle-bboxes" class="toggle-btn active" title="Toggle Bounding Boxes">
+                            <i data-lucide="box"></i>
+                            <span>Boxes</span>
+                        </button>
+                        <button id="toggle-labels" class="toggle-btn active" title="Toggle Labels">
+                            <i data-lucide="type"></i>
+                            <span>Labels</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Task Tabs Bar -->
+            <div class="task-tabs-bar" id="task-tabs-bar">
+                <!-- Dynamic tabs will populate here -->
+            </div>
+
+            <div class="viewer-area">
+                <div class="image-container" id="image-container">
+                    <!-- Active Image -->
+                    <img id="active-image" src="" alt="COCO Task Image" class="hidden">
+                    
+                    <!-- SVG Overlay for Bboxes -->
+                    <svg id="svg-overlay" class="svg-overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                        <!-- Rectangles and text will be drawn here dynamically -->
+                    </svg>
+
+                    <!-- Large Loading Spinner for Image -->
+                    <div class="image-loader" id="image-loader">
+                        <div class="spinner large"></div>
+                    </div>
+                </div>
+                
+                <!-- Image Specific Tasks Bar -->
+                <div class="image-tasks-bar" id="image-tasks-bar"></div>
+                
+                <!-- Floating Tooltip -->
+                <div class="custom-tooltip" id="custom-tooltip">
+                    <div class="tooltip-title">Category</div>
+                    <div class="tooltip-body">BBox Coordinates</div>
+                </div>
+            </div>
+
+            <!-- Bottom Navigation Bar -->
+            <footer class="workspace-footer">
+                <div class="nav-controls">
+                    <button id="prev-btn" class="nav-btn" disabled>
+                        <i data-lucide="chevron-left"></i>
+                        <span>Previous</span>
+                    </button>
+                    <span class="nav-indicator" id="nav-indicator">Image 0 of 0</span>
+                    <button id="next-btn" class="nav-btn" disabled>
+                        <span>Next</span>
+                        <i data-lucide="chevron-right"></i>
+                    </button>
+                </div>
+            </footer>
+        </main>
+
+        <!-- Details Sidebar Panel -->
+        <section class="details-panel">
+            <div class="panel-header">
+                <h3>Object Affordances</h3>
+                <span class="badge" id="annotations-count">0 annotated</span>
+            </div>
+
+            <!-- Task Legend -->
+            <div class="task-legend">
+                <div class="legend-item preferred">
+                    <span class="legend-dot"></span>
+                    <span>Preferred (Suitable)</span>
+                </div>
+                <div class="legend-item not-preferred">
+                    <span class="legend-dot"></span>
+                    <span>Not Preferred (Unsuitable)</span>
+                </div>
+            </div>
+            
+            <div class="annotations-list-wrapper">
+                <div class="annotations-list" id="annotations-list">
+                    <!-- Annotations populate here -->
+                    <div class="empty-state">
+                        <i data-lucide="info"></i>
+                        <p>Select an image to see annotation details</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel-footer">
+                <div class="image-stats">
+                    <div class="stat-row">
+                        <span class="stat-label">Image ID</span>
+                        <span class="stat-val" id="stat-image-id">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Resolution</span>
+                        <span class="stat-val" id="stat-resolution">-</span>
+                    </div>
+                    <div class="stat-row">
+                        <span class="stat-label">Source URL</span>
+                        <a href="#" target="_blank" class="stat-val link" id="stat-coco-url">-</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Error/Alert Modal -->
+    <div class="modal-overlay hidden" id="error-modal">
+        <div class="modal-content">
+            <div class="modal-icon"><i data-lucide="alert-triangle"></i></div>
+            <h2>Error Loading Data</h2>
+            <p id="error-message">Could not load COCO task annotations. Please run the download script.</p>
+            <button onclick="window.location.reload()" class="modal-btn">Retry</button>
+        </div>
+    </div>
+
+    <!-- Load App Script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
